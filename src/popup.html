@@ -11,18 +11,16 @@
 <body>
     <div class="container">
         <h1>Compressão de Vídeo</h1>
-        <p>Envie seu vídeo para iniciar a compressão. Você pode continuar navegando em outras abas.</p>
+        <p>Envie seus vídeos para iniciar a compressão. Você pode continuar navegando em outras abas.</p>
 
-        <input type="file" id="videoInput" accept="video/*" hidden>
+        <input type="file" id="videoInput" accept="video/*" multiple hidden>
         <div class="drop-zone" id="dropZone">
-            <p class="drop-zone-text">Arraste e solte seu vídeo aqui</p>
+            <p class="drop-zone-text">Arraste e solte seus vídeos aqui</p>
             <p class="drop-zone-or">ou</p>
-            <button class="upload-btn" id="videoButton">Selecionar Vídeo</button>
+            <button class="upload-btn" id="videoButton">Selecionar Vídeos</button>
         </div>
 
-        <div class="progress-container" style="margin-top: 1.5rem;">
-            <div class="progress-bar" id="progressBar"></div>
-        </div>
+        <div class="jobs-list" id="jobsList"></div>
         <div class="status" id="statusText">Aguardando envio...</div>
     </div>
 
