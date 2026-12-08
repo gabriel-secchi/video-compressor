@@ -14,7 +14,11 @@
         <p>Envie seu vídeo para iniciar a compressão. Você pode continuar navegando em outras abas.</p>
 
         <input type="file" id="videoInput" accept="video/*" hidden>
-        <button class="upload-btn" id="videoButton">Selecionar Vídeo</button>
+        <div class="drop-zone" id="dropZone">
+            <p class="drop-zone-text">Arraste e solte seu vídeo aqui</p>
+            <p class="drop-zone-or">ou</p>
+            <button class="upload-btn" id="videoButton">Selecionar Vídeo</button>
+        </div>
 
         <div class="progress-container" style="margin-top: 1.5rem;">
             <div class="progress-bar" id="progressBar"></div>
