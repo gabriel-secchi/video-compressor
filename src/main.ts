@@ -11,7 +11,7 @@ const panelStatus = document.getElementById("statusText") as HTMLDivElement;
 // vários vídeos comprimem em paralelo de verdade. O limite existe porque
 // cada instância carrega o core WASM inteiro e mantém o vídeo em memória:
 // sem limite, arrastar muitos vídeos grandes estouraria memória/CPU.
-const MAX_CONCURRENT_JOBS = 2;
+const MAX_CONCURRENT_JOBS = 3;
 
 interface Job {
   file: File;
