@@ -73,6 +73,10 @@
     "description": "Status por arquivo enquanto o FFmpeg carrega.",
     "message": "carregando FFmpeg"
   },
+  "multithreadUnavailable": {
+    "description": "Status por arquivo quando o SharedArrayBuffer não está disponível para o core multithread.",
+    "message": "multithread indisponível neste contexto"
+  },
   "or": {
     "description": "Separador entre o texto da área de soltar e o botão de selecionar.",
     "message": "ou"
