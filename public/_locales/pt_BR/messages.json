@@ -1,0 +1,104 @@
+{
+  "chooseFileFirst": {
+    "description": "Status exibido quando nenhum arquivo foi selecionado.",
+    "message": "primeiro escolha um arquivo"
+  },
+  "compressingCount": {
+    "description": "Status do painel enquanto vídeos são comprimidos. $ACTIVE_COUNT$ é a quantidade de vídeos em compressão.",
+    "message": "comprimindo $ACTIVE_COUNT$ vídeo(s)",
+    "placeholders": {
+      "active_count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "compressingCountWithWaiting": {
+    "description": "Status do painel enquanto vídeos são comprimidos e outros aguardam na fila. $ACTIVE_COUNT$ é a quantidade em compressão e $WAITING_COUNT$ é a quantidade aguardando.",
+    "message": "comprimindo $ACTIVE_COUNT$ vídeo(s), $WAITING_COUNT$ aguardando",
+    "placeholders": {
+      "active_count": {
+        "content": "$1",
+        "example": "3"
+      },
+      "waiting_count": {
+        "content": "$2",
+        "example": "1"
+      }
+    }
+  },
+  "compressingPercent": {
+    "description": "Status por arquivo com o progresso da compressão. $PERCENT$ é a porcentagem do progresso.",
+    "message": "comprimindo vídeo: $PERCENT$%",
+    "placeholders": {
+      "percent": {
+        "content": "$1",
+        "example": "42"
+      }
+    }
+  },
+  "compressionComplete": {
+    "description": "Status por arquivo quando a compressão terminou.",
+    "message": "compressão concluída!"
+  },
+  "compressionError": {
+    "description": "Status por arquivo quando a compressão falhou.",
+    "message": "Erro na compressão."
+  },
+  "dropHere": {
+    "description": "Texto dentro da área de arrastar e soltar.",
+    "message": "arraste e solte seus vídeos aqui"
+  },
+  "extDescription": {
+    "description": "Descrição da extensão exibida no navegador e na Chrome Web Store.",
+    "message": "Comprime vídeos diretamente no navegador."
+  },
+  "extName": {
+    "description": "Nome da extensão exibido no navegador e na Chrome Web Store.",
+    "message": "Video Compressor"
+  },
+  "heading": {
+    "description": "Título principal da página da extensão.",
+    "message": "Compressão de Vídeo"
+  },
+  "instructions": {
+    "description": "Instruções abaixo do título principal.",
+    "message": "Envie seus vídeos para iniciar a compressão. Você pode continuar navegando em outras abas."
+  },
+  "invalidVideoFile": {
+    "description": "Status por arquivo para um arquivo que não é vídeo.",
+    "message": "arquivo de vídeo inválido"
+  },
+  "loadingFfmpeg": {
+    "description": "Status por arquivo enquanto o FFmpeg carrega.",
+    "message": "carregando FFmpeg"
+  },
+  "or": {
+    "description": "Separador entre o texto da área de soltar e o botão de selecionar.",
+    "message": "ou"
+  },
+  "pageTitle": {
+    "description": "Título da página da extensão.",
+    "message": "Compressão de vídeo"
+  },
+  "readyForMore": {
+    "description": "Status do painel quando todos os jobs terminaram.",
+    "message": "pronto para adicionar mais vídeos"
+  },
+  "selectValidVideo": {
+    "description": "Status exibido quando os arquivos soltos não contêm vídeo.",
+    "message": "selecione um arquivo de vídeo válido"
+  },
+  "selectVideos": {
+    "description": "Botão que abre o seletor de arquivos.",
+    "message": "selecione seus vídeos"
+  },
+  "waiting": {
+    "description": "Status por arquivo enquanto o job espera na fila.",
+    "message": "aguardando..."
+  },
+  "waitingUpload": {
+    "description": "Status inicial antes de adicionar qualquer vídeo.",
+    "message": "Aguardando envio..."
+  }
+}

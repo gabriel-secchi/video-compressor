@@ -7,6 +7,28 @@ const dropZone = document.getElementById("dropZone") as HTMLDivElement;
 const jobsList = document.getElementById("jobsList") as HTMLDivElement;
 const panelStatus = document.getElementById("statusText") as HTMLDivElement;
 
+// Textos visíveis vêm de public/_locales/<idioma>/messages.json; o Chrome
+// escolhe o idioma pela língua da interface e cai para o default_locale
+// ("en") quando não há tradução para o idioma do usuário.
+function t(key: string, substitutions?: string[]): string {
+  return chrome.i18n.getMessage(key, substitutions);
+}
+
+function applyI18n() {
+  const uiLocale = chrome.i18n.getMessage("@@ui_locale");
+  if (uiLocale) {
+    document.documentElement.lang = uiLocale.replace("_", "-");
+  }
+  document.querySelectorAll<HTMLElement>("[data-i18n]").forEach((element) => {
+    const message = t(element.dataset.i18n ?? "");
+    if (message) {
+      element.textContent = message;
+    }
+  });
+}
+
+applyI18n();
+
 // Cada job roda numa instância própria do FFmpeg (worker próprio), então
 // vários vídeos comprimem em paralelo de verdade. O limite existe porque
 // cada instância carrega o core WASM inteiro e mantém o vídeo em memória:
@@ -32,7 +54,7 @@ fileInput?.addEventListener("change", () => {
   fileInput.value = "";
 
   if (files.length === 0) {
-    panelStatus.textContent = "primeiro escolha um arquivo";
+    panelStatus.textContent = t("chooseFileFirst");
     return;
   }
 
@@ -72,7 +94,7 @@ dropZone?.addEventListener("drop", (event) => {
 
   const files = Array.from(event.dataTransfer?.files ?? []);
   if (files.length === 0) {
-    panelStatus.textContent = "selecione um arquivo de vídeo válido";
+    panelStatus.textContent = t("selectValidVideo");
     return;
   }
 
@@ -95,12 +117,12 @@ function addFiles(files: File[]) {
     const job = createJobItem(file);
 
     if (!isVideoFile(file)) {
-      job.statusElement.textContent = "arquivo de vídeo inválido";
+      job.statusElement.textContent = t("invalidVideoFile");
       job.statusElement.classList.add("job-status-error");
       continue;
     }
 
-    job.statusElement.textContent = "aguardando...";
+    job.statusElement.textContent = t("waiting");
     waitingJobs.push(job);
   }
 
@@ -149,15 +171,14 @@ function pumpQueue() {
 function updatePanelStatus() {
   if (activeJobs === 0 && waitingJobs.length === 0) {
     if (jobsList?.childElementCount) {
-      panelStatus.textContent = "pronto para adicionar mais vídeos";
+      panelStatus.textContent = t("readyForMore");
     }
     return;
   }
 
-  const waiting = waitingJobs.length > 0
-    ? `, ${waitingJobs.length} aguardando`
-    : "";
-  panelStatus.textContent = `comprimindo ${activeJobs} vídeo(s)${waiting}`;
+  panelStatus.textContent = waitingJobs.length > 0
+    ? t("compressingCountWithWaiting", [String(activeJobs), String(waitingJobs.length)])
+    : t("compressingCount", [String(activeJobs)]);
 }
 
 async function runJob(job: Job) {
@@ -169,13 +190,13 @@ async function runJob(job: Job) {
   const onProgress = ({ progress }: { progress: number }) => {
     const percent = Math.min(100, Math.max(0, Math.round(progress * 100)));
     job.progressBar.style.width = percent + "%";
-    job.statusElement.textContent = `comprimindo vídeo: ${percent}%`;
+    job.statusElement.textContent = t("compressingPercent", [String(percent)]);
   };
   ffmpeg.on("progress", onProgress);
 
   try {
     job.progressBar.style.width = "0%";
-    job.statusElement.textContent = "carregando FFmpeg";
+    job.statusElement.textContent = t("loadingFfmpeg");
     await ffmpeg.load({
       coreURL: chrome.runtime.getURL('ffmpeg-core/ffmpeg-core.js'),
       wasmURL: chrome.runtime.getURL('ffmpeg-core/ffmpeg-core.wasm'),
@@ -212,11 +233,11 @@ async function runJob(job: Job) {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
 
     job.progressBar.style.width = "100%";
-    job.statusElement.textContent = "compressão concluída!";
+    job.statusElement.textContent = t("compressionComplete");
   }
   catch (err) {
     console.error(err);
-    job.statusElement.textContent = "Erro na compressão.";
+    job.statusElement.textContent = t("compressionError");
     job.statusElement.classList.add("job-status-error");
   }
   finally {

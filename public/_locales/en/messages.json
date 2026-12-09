@@ -1,0 +1,104 @@
+{
+  "chooseFileFirst": {
+    "description": "Status shown when no file was selected.",
+    "message": "choose a file first"
+  },
+  "compressingCount": {
+    "description": "Panel status while videos are compressing. $ACTIVE_COUNT$ is the number of videos being compressed.",
+    "message": "compressing $ACTIVE_COUNT$ video(s)",
+    "placeholders": {
+      "active_count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "compressingCountWithWaiting": {
+    "description": "Panel status while videos are compressing and others wait in the queue. $ACTIVE_COUNT$ is the number being compressed and $WAITING_COUNT$ is the number waiting.",
+    "message": "compressing $ACTIVE_COUNT$ video(s), $WAITING_COUNT$ waiting",
+    "placeholders": {
+      "active_count": {
+        "content": "$1",
+        "example": "3"
+      },
+      "waiting_count": {
+        "content": "$2",
+        "example": "1"
+      }
+    }
+  },
+  "compressingPercent": {
+    "description": "Per-file status with compression progress. $PERCENT$ is the progress percentage.",
+    "message": "compressing video: $PERCENT$%",
+    "placeholders": {
+      "percent": {
+        "content": "$1",
+        "example": "42"
+      }
+    }
+  },
+  "compressionComplete": {
+    "description": "Per-file status when compression finished.",
+    "message": "compression complete!"
+  },
+  "compressionError": {
+    "description": "Per-file status when compression failed.",
+    "message": "Compression error."
+  },
+  "dropHere": {
+    "description": "Text inside the drop zone.",
+    "message": "drag and drop your videos here"
+  },
+  "extDescription": {
+    "description": "Extension description shown in the browser and the Chrome Web Store.",
+    "message": "Compress videos directly in your browser."
+  },
+  "extName": {
+    "description": "Extension name shown in the browser and the Chrome Web Store.",
+    "message": "Video Compressor"
+  },
+  "heading": {
+    "description": "Main heading of the extension page.",
+    "message": "Video Compression"
+  },
+  "instructions": {
+    "description": "Instructions below the main heading.",
+    "message": "Add your videos to start compressing. You can keep browsing in other tabs."
+  },
+  "invalidVideoFile": {
+    "description": "Per-file status for a file that is not a video.",
+    "message": "invalid video file"
+  },
+  "loadingFfmpeg": {
+    "description": "Per-file status while FFmpeg loads.",
+    "message": "loading FFmpeg"
+  },
+  "or": {
+    "description": "Separator between the drop zone text and the select button.",
+    "message": "or"
+  },
+  "pageTitle": {
+    "description": "Title of the extension page.",
+    "message": "Video compression"
+  },
+  "readyForMore": {
+    "description": "Panel status when all jobs finished.",
+    "message": "ready to add more videos"
+  },
+  "selectValidVideo": {
+    "description": "Status shown when the dropped files contain no video.",
+    "message": "select a valid video file"
+  },
+  "selectVideos": {
+    "description": "Button that opens the file picker.",
+    "message": "select your videos"
+  },
+  "waiting": {
+    "description": "Per-file status while the job waits in the queue.",
+    "message": "waiting..."
+  },
+  "waitingUpload": {
+    "description": "Initial status before any video is added.",
+    "message": "Waiting for upload..."
+  }
+}
