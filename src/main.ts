@@ -29,11 +29,14 @@ function applyI18n() {
 
 applyI18n();
 
-// Cada job roda numa instância própria do FFmpeg (worker próprio), então
-// vários vídeos comprimem em paralelo de verdade. O limite existe porque
-// cada instância carrega o core WASM inteiro e mantém o vídeo em memória:
-// sem limite, arrastar muitos vídeos grandes estouraria memória/CPU.
-const MAX_CONCURRENT_JOBS = 3;
+// Um vídeo por vez: o core multithread já divide a codificação desse vídeo
+// entre vários núcleos, então jobs simultâneos só disputariam CPU e memória.
+// A seleção continua múltipla; os demais vídeos aguardam na fila.
+const MAX_CONCURRENT_JOBS = 1;
+
+// Teto conservador de threads por vídeo: além disso o ganho do x264 cai e
+// cada thread consome memória no WASM.
+const MAX_THREADS = 4;
 
 interface Job {
   file: File;
@@ -182,9 +185,8 @@ function updatePanelStatus() {
 }
 
 async function runJob(job: Job) {
-  // Instância própria por job: uma instância do FFmpeg não executa
-  // comandos em paralelo, e o sistema de arquivos virtual dela é isolado,
-  // então nomes iguais não colidem entre jobs.
+  // Instância própria por job: o sistema de arquivos virtual dela é
+  // isolado, então nomes iguais não colidem entre jobs da fila.
   const ffmpeg = new FFmpeg();
 
   const onProgress = ({ progress }: { progress: number }) => {
@@ -197,6 +199,14 @@ async function runJob(job: Job) {
   try {
     job.progressBar.style.width = "0%";
     job.statusElement.textContent = t("loadingFfmpeg");
+    // O core multithread precisa de SharedArrayBuffer, liberado pelo
+    // isolamento cross-origin declarado no manifest (COOP/COEP). Sem ele,
+    // falha com mensagem clara em vez de travar no carregamento.
+    if (!window.crossOriginIsolated || typeof SharedArrayBuffer === "undefined") {
+      job.statusElement.textContent = t("multithreadUnavailable");
+      job.statusElement.classList.add("job-status-error");
+      return;
+    }
     await ffmpeg.load({
       coreURL: chrome.runtime.getURL('ffmpeg-core/ffmpeg-core.js'),
       wasmURL: chrome.runtime.getURL('ffmpeg-core/ffmpeg-core.wasm'),
@@ -209,17 +219,26 @@ async function runJob(job: Job) {
 
     await ffmpeg.writeFile(INPUT_FILE, data);
 
+    const threads = Math.min(MAX_THREADS, navigator.hardwareConcurrency || 1);
+
     //-preset [ultrafast, superfast, fast, medium, slow]
-    //-crf quanto menor o valor maior arquivo e maior qualidade de 0 até 50
-    await ffmpeg.exec([
+    //-crf quanto menor o valor maior arquivo e maior qualidade de 0 até 51
+    const result = await ffmpeg.exec([
       '-i', INPUT_FILE,
-      //'-vf', 'fps=30,scale=1080:-1',
+      '-map_metadata', '-1',
       '-vcodec', 'libx264',
+      '-pix_fmt', 'yuv420p',
       '-crf', '28',
       '-preset', 'veryfast',
-      //'-vsync', 'vfr',
+      '-threads', String(threads),
+      '-c:a', 'aac',
+      '-b:a', '96k',
+      '-ac', '2',
       OUTPUT_FILE
     ]);
+    if (result !== 0) {
+      throw new Error(`FFmpeg exited with code ${result}`);
+    }
 
     const output = await ffmpeg.readFile(OUTPUT_FILE);
     const blob = new Blob([output], { type: 'video/mp4' });

@@ -73,6 +73,10 @@
     "description": "Per-file status while FFmpeg loads.",
     "message": "loading FFmpeg"
   },
+  "multithreadUnavailable": {
+    "description": "Per-file status when SharedArrayBuffer is unavailable for the multithreaded core.",
+    "message": "multithreading unavailable in this context"
+  },
   "or": {
     "description": "Separator between the drop zone text and the select button.",
     "message": "or"
