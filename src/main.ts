@@ -1,46 +1,51 @@
 import { FFmpeg } from '@ffmpeg/ffmpeg';
 import { fetchFile } from '@ffmpeg/util';
 
-const ffmpeg = new FFmpeg();
-
-ffmpeg.on("progress", ({ progress }: { progress: number }) => {
-  updatePercent(progress);
-});
-
-//to activate ffmpeg logs
-//ffmpeg.on("log", ({ type, message }) => {
-//  console.log(`[FFmpeg ${type}] ${message}`);
-//});
-
 const fileInput = document.getElementById("videoInput") as HTMLInputElement;
 const videoButton = document.getElementById("videoButton") as HTMLButtonElement;
 const dropZone = document.getElementById("dropZone") as HTMLDivElement;
+const jobsList = document.getElementById("jobsList") as HTMLDivElement;
 const panelStatus = document.getElementById("statusText") as HTMLDivElement;
-const loader = document.getElementById("progressBar") as HTMLDivElement;
 
-let isCompressing = false;
+// Cada job roda numa instância própria do FFmpeg (worker próprio), então
+// vários vídeos comprimem em paralelo de verdade. O limite existe porque
+// cada instância carrega o core WASM inteiro e mantém o vídeo em memória:
+// sem limite, arrastar muitos vídeos grandes estouraria memória/CPU.
+const MAX_CONCURRENT_JOBS = 3;
 
-videoButton?.addEventListener("click", async () => {
+interface Job {
+  file: File;
+  statusElement: HTMLDivElement;
+  progressBar: HTMLDivElement;
+}
+
+const waitingJobs: Job[] = [];
+let activeJobs = 0;
+
+videoButton?.addEventListener("click", () => {
   fileInput?.click();
 });
 
-fileInput?.addEventListener("change", async () => {
-  const file = fileInput.files?.[0];
+fileInput?.addEventListener("change", () => {
+  const files = Array.from(fileInput.files ?? []);
+  // Limpa já para permitir selecionar os mesmos arquivos de novo depois.
+  fileInput.value = "";
 
-  if (!file) {
+  if (files.length === 0) {
     panelStatus.textContent = "primeiro escolha um arquivo";
     return;
   }
 
-  await compressVideo(file);
+  addFiles(files);
 });
 
 // Arrastar e soltar: mesma validação e mesmo fluxo da seleção pelo botão.
+// Os componentes de adicionar nunca são bloqueados por compressões em
+// andamento: soltar outro vídeo só cria mais um job na lista.
 let dragCounter = 0;
 
 dropZone?.addEventListener("dragenter", (event) => {
   event.preventDefault();
-  if (isCompressing) return;
   dragCounter++;
   dropZone.classList.add("drag-over");
 });
@@ -48,7 +53,7 @@ dropZone?.addEventListener("dragenter", (event) => {
 dropZone?.addEventListener("dragover", (event) => {
   event.preventDefault();
   if (event.dataTransfer) {
-    event.dataTransfer.dropEffect = isCompressing ? "none" : "copy";
+    event.dataTransfer.dropEffect = "copy";
   }
 });
 
@@ -60,22 +65,18 @@ dropZone?.addEventListener("dragleave", (event) => {
   }
 });
 
-dropZone?.addEventListener("drop", async (event) => {
+dropZone?.addEventListener("drop", (event) => {
   event.preventDefault();
   dragCounter = 0;
   dropZone.classList.remove("drag-over");
 
-  if (isCompressing) return;
-
   const files = Array.from(event.dataTransfer?.files ?? []);
-  const file = files.find(isVideoFile);
-
-  if (!file) {
+  if (files.length === 0) {
     panelStatus.textContent = "selecione um arquivo de vídeo válido";
     return;
   }
 
-  await compressVideo(file);
+  addFiles(files);
 });
 
 // Evita que o navegador abra o arquivo se ele for solto fora da área.
@@ -89,20 +90,99 @@ function isVideoFile(file: File): boolean {
     || /\.(mp4|mov|mkv|webm|avi|m4v|wmv|flv|mpg|mpeg|3gp)$/i.test(file.name);
 }
 
-async function compressVideo(file: File) {
-  if (isCompressing) return;
+function addFiles(files: File[]) {
+  for (const file of files) {
+    const job = createJobItem(file);
+
+    if (!isVideoFile(file)) {
+      job.statusElement.textContent = "arquivo de vídeo inválido";
+      job.statusElement.classList.add("job-status-error");
+      continue;
+    }
+
+    job.statusElement.textContent = "aguardando...";
+    waitingJobs.push(job);
+  }
+
+  updatePanelStatus();
+  pumpQueue();
+}
+
+function createJobItem(file: File): Job {
+  const item = document.createElement("div");
+  item.className = "job-item";
+
+  const name = document.createElement("div");
+  name.className = "job-name";
+  name.textContent = file.name;
+  name.title = file.name;
+
+  const progressContainer = document.createElement("div");
+  progressContainer.className = "progress-container job-progress";
+
+  const progressBar = document.createElement("div");
+  progressBar.className = "progress-bar";
+  progressContainer.appendChild(progressBar);
+
+  const statusElement = document.createElement("div");
+  statusElement.className = "status job-status";
+
+  item.append(name, progressContainer, statusElement);
+  jobsList?.appendChild(item);
+
+  return { file, statusElement, progressBar };
+}
+
+function pumpQueue() {
+  while (activeJobs < MAX_CONCURRENT_JOBS && waitingJobs.length > 0) {
+    const job = waitingJobs.shift()!;
+    activeJobs++;
+    void runJob(job).finally(() => {
+      activeJobs--;
+      updatePanelStatus();
+      pumpQueue();
+    });
+  }
+  updatePanelStatus();
+}
+
+function updatePanelStatus() {
+  if (activeJobs === 0 && waitingJobs.length === 0) {
+    if (jobsList?.childElementCount) {
+      panelStatus.textContent = "pronto para adicionar mais vídeos";
+    }
+    return;
+  }
+
+  const waiting = waitingJobs.length > 0
+    ? `, ${waitingJobs.length} aguardando`
+    : "";
+  panelStatus.textContent = `comprimindo ${activeJobs} vídeo(s)${waiting}`;
+}
+
+async function runJob(job: Job) {
+  // Instância própria por job: uma instância do FFmpeg não executa
+  // comandos em paralelo, e o sistema de arquivos virtual dela é isolado,
+  // então nomes iguais não colidem entre jobs.
+  const ffmpeg = new FFmpeg();
+
+  const onProgress = ({ progress }: { progress: number }) => {
+    const percent = Math.min(100, Math.max(0, Math.round(progress * 100)));
+    job.progressBar.style.width = percent + "%";
+    job.statusElement.textContent = `comprimindo vídeo: ${percent}%`;
+  };
+  ffmpeg.on("progress", onProgress);
 
   try {
-    isCompressing = true;
-    videoButton.disabled = true;
-    if (loader) loader.style.width = "0%";
-    panelStatus.textContent = "carregando FFmpeg";
+    job.progressBar.style.width = "0%";
+    job.statusElement.textContent = "carregando FFmpeg";
     await ffmpeg.load({
       coreURL: chrome.runtime.getURL('ffmpeg-core/ffmpeg-core.js'),
-      wasmURL: chrome.runtime.getURL('ffmpeg-core/ffmpeg-core.wasm')
+      wasmURL: chrome.runtime.getURL('ffmpeg-core/ffmpeg-core.wasm'),
+      workerURL: chrome.runtime.getURL('ffmpeg-core/ffmpeg-core.worker.js')
     });
 
-    const data = await fetchFile(file);
+    const data = await fetchFile(job.file);
     const INPUT_FILE = "input.mp4";
     const OUTPUT_FILE = "output.mp4";
 
@@ -124,31 +204,25 @@ async function compressVideo(file: File) {
     const blob = new Blob([output], { type: 'video/mp4' });
     const url = URL.createObjectURL(blob);
 
-    const fileNameOutput = buildFileNameOutput(file.name);
-
     const a = document.createElement('a');
     a.href = url;
-    a.download = fileNameOutput;
+    a.download = buildFileNameOutput(job.file.name);
     a.click();
+    // Revoga depois do clique para não vazar a URL do blob.
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
 
-    panelStatus.textContent = "compressao concluída!";
+    job.progressBar.style.width = "100%";
+    job.statusElement.textContent = "compressão concluída!";
   }
   catch (err) {
     console.error(err);
-    panelStatus.textContent = "Erro na compressão.";
+    job.statusElement.textContent = "Erro na compressão.";
+    job.statusElement.classList.add("job-status-error");
   }
   finally {
-    fileInput.value = "";
-    videoButton.disabled = false;
-    isCompressing = false;
-  }
-}
-
-function updatePercent(ratio: number) {
-  const percent = Math.round(ratio * 100);
-  panelStatus.textContent = `comprimindo vídeo: ${percent}%`;
-  if (loader) {
-    loader.style.width = percent + "%";
+    ffmpeg.off("progress", onProgress);
+    // Encerra o worker e libera a memória do core WASM deste job.
+    ffmpeg.terminate();
   }
 }
 

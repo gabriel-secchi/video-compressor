@@ -108,3 +108,34 @@ p {
   margin-bottom: 0.75rem;
   font-size: 0.85rem;
 }
+
+.jobs-list {
+  margin-top: 1.5rem;
+  text-align: left;
+}
+
+.job-item {
+  margin-bottom: 1rem;
+}
+
+.job-name {
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--text-color);
+  margin-bottom: 0.35rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.job-progress {
+  margin-bottom: 0.35rem;
+}
+
+.job-status {
+  font-size: 0.8rem;
+}
+
+.job-status-error {
+  color: #dc2626;
+}
