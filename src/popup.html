@@ -1,27 +1,27 @@
 <!DOCTYPE html>
-<html lang="pt">
+<html lang="en">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Compressão de vídeo</title>
+    <title data-i18n="pageTitle">Video compression</title>
     <link rel="stylesheet" href="/src/style.css" />
 </head>
 
 <body>
     <div class="container">
-        <h1>Compressão de Vídeo</h1>
-        <p>Envie seus vídeos para iniciar a compressão. Você pode continuar navegando em outras abas.</p>
+        <h1 data-i18n="heading">Video Compression</h1>
+        <p data-i18n="instructions">Add your videos to start compressing. You can keep browsing in other tabs.</p>
 
         <input type="file" id="videoInput" accept="video/*" multiple hidden>
         <div class="drop-zone" id="dropZone">
-            <p class="drop-zone-text">arraste e solte seus vídeos aqui</p>
-            <p class="drop-zone-or">ou</p>
-            <button class="upload-btn" id="videoButton">selecione seus vídeos</button>
+            <p class="drop-zone-text" data-i18n="dropHere">drag and drop your videos here</p>
+            <p class="drop-zone-or" data-i18n="or">or</p>
+            <button class="upload-btn" id="videoButton" data-i18n="selectVideos">select your videos</button>
         </div>
 
         <div class="jobs-list" id="jobsList"></div>
-        <div class="status" id="statusText">Aguardando envio...</div>
+        <div class="status" id="statusText" data-i18n="waitingUpload">Waiting for upload...</div>
     </div>
 
     <script type="module" src="/src/main.ts"></script>
